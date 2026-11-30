@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-11-30T03:18:53+03:00",
+  "updatedAt": "2026-11-30T08:18:51+03:00",
   "unionpay": {
-    "rate": 2.222,
-    "inverse": 0.45,
-    "dataDate": "20261129",
-    "expression": "1 BYN = 2.222 CNY"
+    "rate": 2.219,
+    "inverse": 0.451,
+    "dataDate": "20261130",
+    "expression": "1 BYN = 2.219 CNY"
   },
   "myfin": {
     "rate": 3.006,
