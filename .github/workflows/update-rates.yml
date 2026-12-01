@@ -33,3 +33,18 @@ jobs:
             echo "数据无变化，跳过提交"
           fi
 
+      - name: 校验汇率数据
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+
+          with open('rate/rates.json', encoding='utf-8') as f:
+              data = json.load(f)
+          failed = [key for key in ('unionpay', 'myfin') if data.get(key, {}).get('error')]
+          if failed:
+              print('汇率抓取失败:', ', '.join(failed), file=sys.stderr)
+              sys.exit(1)
+          print('汇率数据正常')
+          PY
+

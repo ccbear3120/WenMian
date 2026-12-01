@@ -3,6 +3,8 @@
 """
 GitHub Actions 汇率更新任务：抓取银联 CNY/BYN 与 NBRB USD/BYN 汇率，
 生成 rate/rates.json 供静态页面读取（同源，无 CORS 问题）。
+USD/BYN 依次尝试 the money 转载的 NBRB 官方汇率和 NBRB 官方接口；
+全部失败时写入 error，由工作流的校验步骤报错，不静默沿用旧汇率。
 仅使用 Python 标准库，无需安装任何依赖。
 """
 import datetime
@@ -22,6 +24,7 @@ DESKTOP_UA = (
     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
 RATE_URL = "https://m.unionpayintl.com/jfimg/{date}.json"
+THEMONEY_URL = "https://themoney.by/en/dollar-exchange-rate/"
 NBRB_URLS = (
     "https://www.nbrb.by/api/exrates/rates/USD?parammode=2",
     "https://www.nbrb.by/api/exrates/rates?periodicity=0",
@@ -91,39 +94,53 @@ def parse_nbrb_home(text):
     return float(rates[idx].replace(",", ".")), f"20{yy}-{mm}-{dd}"
 
 
-def fetch_myfin():
-    """从白俄国家银行（NBRB）抓 1 USD = ? BYN。"""
+def parse_themoney(text):
+    """从 themoney.by 页面抓其转载的 NBRB 官方汇率。"""
+    match = re.search(
+        r"National Bank of the Republic of Belarus rate.{0,500}?"
+        r"BYN\s*([\d.,]+)\s*\((\d{2})/(\d{2})/(\d{4})\)",
+        text,
+        re.S,
+    )
+    if not match:
+        raise ValueError("页面中未找到 NBRB 官方汇率")
+    rate = float(match.group(1).replace(",", "."))
+    return rate, f"{match.group(4)}-{match.group(2)}-{match.group(3)}"
+
+
+USD_SOURCES = (
+    (THEMONEY_URL, parse_themoney),
+    (NBRB_URLS[0], parse_nbrb_json),
+    (NBRB_URLS[1], parse_nbrb_json),
+    (NBRB_URLS[2], parse_nbrb_home),
+)
+
+
+def fetch_usd_byn():
+    """抓 1 USD = ? BYN，优先用可在 Actions 访问的 NBRB 汇率转载页。"""
     errors = []
-    parsers = (parse_nbrb_json, parse_nbrb_json, parse_nbrb_home)
-    for url, parse in zip(NBRB_URLS, parsers):
+    for url, parse in USD_SOURCES:
         for attempt in range(2):
             try:
-                rate, quote_date = parse(http_get(url, DESKTOP_UA, timeout=30))
+                rate, quote_date = parse(http_get(url, DESKTOP_UA, timeout=15))
                 return {
-                    "rate": round(rate, 3),
-                    "inverse": round(1 / rate, 3),
+                    "rate": round(rate, 4),
+                    "inverse": round(1 / rate, 4),
                     "quoteDate": quote_date,
-                    "expression": f"1 USD = {round(rate,3)} BYN",
+                    "source": url,
+                    "expression": f"1 USD = {round(rate,4)} BYN",
                 }
             except Exception as exc:  # noqa: BLE001
                 errors.append(f"{url}: {exc}")
                 time.sleep(2 * (attempt + 1))
-    return {"error": f"无法获取 Myfin 数据: {errors[-1]}"}
+    return {"error": f"无法获取 USD/BYN 汇率: {errors[-1]}"}
 
 
 def main():
-    myfin = fetch_myfin()
-    if "error" in myfin:
-        try:
-            previous = json.loads(OUT.read_text(encoding="utf-8")).get("myfin", {})
-            if previous.get("rate"):
-                myfin = previous
-        except Exception:  # noqa: BLE001
-            pass
     data = {
         "updatedAt": datetime.datetime.now(MSK_TZ).isoformat(timespec="seconds"),
         "unionpay": fetch_unionpay(),
-        "myfin": myfin,
+        "myfin": fetch_usd_byn(),
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("rates.json 已更新:", json.dumps(data, ensure_ascii=False))
