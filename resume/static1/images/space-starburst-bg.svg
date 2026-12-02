@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200">
+  <defs>
+    <radialGradient id="space" cx="50%" cy="35%" r="80%">
+      <stop offset="0" stop-color="#2b1b64"/>
+      <stop offset="0.55" stop-color="#140c38"/>
+      <stop offset="1" stop-color="#060417"/>
+    </radialGradient>
+    <path id="spark" d="M0,-40 Q7,-9 31,-7 Q9,0 31,7 Q7,9 0,40 Q-7,9 -31,7 Q-9,0 -31,-7 Q-7,-9 0,-40 Z"/>
+    <g id="burst">
+      <g stroke-width="5" stroke-linecap="round">
+        <path d="M0,-92 L0,-60 M0,60 L0,92 M-92,0 L-60,0 M60,0 L92,0"/>
+        <path d="M-65,-65 L-45,-45 M45,45 L65,65 M65,-65 L45,-45 M-45,45 L-65,65"/>
+      </g>
+      <use href="#spark" transform="scale(1.35)"/>
+    </g>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#space)"/>
+  <g fill="#fff" opacity=".75">
+    <circle cx="80" cy="110" r="2"/><circle cx="210" cy="260" r="1.6"/>
+    <circle cx="350" cy="90" r="2.4"/><circle cx="480" cy="310" r="1.8"/>
+    <circle cx="620" cy="140" r="2"/><circle cx="760" cy="290" r="1.5"/>
+    <circle cx="900" cy="70" r="2.2"/><circle cx="1040" cy="240" r="1.7"/>
+    <circle cx="1180" cy="120" r="2"/><circle cx="1320" cy="300" r="1.6"/>
+    <circle cx="1460" cy="90" r="2.3"/><circle cx="1540" cy="280" r="1.8"/>
+    <circle cx="120" cy="520" r="1.8"/><circle cx="260" cy="660" r="2.2"/>
+    <circle cx="420" cy="500" r="1.6"/><circle cx="560" cy="700" r="2"/>
+    <circle cx="700" cy="540" r="1.7"/><circle cx="860" cy="690" r="2.3"/>
+    <circle cx="1000" cy="480" r="1.8"/><circle cx="1140" cy="640" r="2"/>
+    <circle cx="1280" cy="520" r="1.6"/><circle cx="1420" cy="700" r="2.2"/>
+    <circle cx="90" cy="930" r="2"/><circle cx="230" cy="1080" r="1.7"/>
+    <circle cx="380" cy="900" r="2.3"/><circle cx="520" cy="1090" r="1.8"/>
+    <circle cx="680" cy="940" r="2"/><circle cx="820" cy="1110" r="1.6"/>
+    <circle cx="980" cy="910" r="2.2"/><circle cx="1120" cy="1070" r="1.8"/>
+    <circle cx="1260" cy="930" r="2"/><circle cx="1400" cy="1100" r="1.7"/>
+    <circle cx="1540" cy="960" r="2.3"/>
+  </g>
+  <g opacity=".9">
+    <use href="#burst" transform="translate(180 200) scale(.62)" fill="#ffe27a" stroke="#ffd166"/>
+    <use href="#burst" transform="translate(1320 180) scale(.5) rotate(15)" fill="#ff9ecb" stroke="#ff7aa2"/>
+    <use href="#burst" transform="translate(780 620) scale(.38) rotate(8)" fill="#8be9ff" stroke="#6fd6ff"/>
+    <use href="#burst" transform="translate(1450 880) scale(.55) rotate(-10)" fill="#b39dff" stroke="#9b7dff"/>
+    <use href="#burst" transform="translate(300 1010) scale(.42) rotate(20)" fill="#9ff0ad" stroke="#7ee29a"/>
+  </g>
+  <g opacity=".85">
+    <use href="#spark" transform="translate(500 180) scale(.45) rotate(12)" fill="#8be9ff"/>
+    <use href="#spark" transform="translate(1050 380) scale(.32) rotate(-8)" fill="#ffe27a"/>
+    <use href="#spark" transform="translate(120 780) scale(.36) rotate(18)" fill="#ff9ecb"/>
+    <use href="#spark" transform="translate(640 900) scale(.3) rotate(-15)" fill="#b39dff"/>
+    <use href="#spark" transform="translate(980 1080) scale(.4) rotate(9)" fill="#9ff0ad"/>
+    <use href="#spark" transform="translate(1500 520) scale(.28) rotate(22)" fill="#ffe27a"/>
+    <use href="#spark" transform="translate(420 740) scale(.24) rotate(-20)" fill="#ff9ecb"/>
+    <use href="#spark" transform="translate(1160 820) scale(.26) rotate(14)" fill="#8be9ff"/>
+  </g>
+  <g fill="none" opacity=".18" stroke="#c9b6ff" stroke-width="3">
+    <circle cx="180" cy="200" r="130"/>
+    <circle cx="1320" cy="180" r="100"/>
+    <circle cx="1450" cy="880" r="120"/>
+  </g>
+</svg>

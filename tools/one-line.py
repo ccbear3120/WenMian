@@ -621,6 +621,12 @@ def _split_html_tags(s):
         name = m.group(2).lower() if m else ""
         toks.append(("tag", tag, name, closing))
         i = j
+        if name in ("script", "style") and not closing:
+            cm = re.search(r"</\s*" + name + r"\s*>", s[i:], re.I)
+            if cm:
+                toks.append(("text", s[i:i + cm.start()]))
+                toks.append(("tag", cm.group(0), name, True))
+                i = i + cm.end()
     return toks
 
 
@@ -674,6 +680,19 @@ def expand_html(src):
                            + pretty.replace("\n", pad)
                            + "\n" + IND * depth + closetag)
             else:
+                inner = raw_inner
+                if inner.strip() and not re.search(r"(?i)[\s]src\s*=", tag):
+                    try:
+                        expanded = expand_js(inner)
+                        if (one_line_js(expanded).rstrip("\n")
+                                == one_line_js(inner).rstrip("\n")):
+                            inner = expanded
+                    except Exception:
+                        pass
+                if inner.strip():
+                    pad = "\n" + IND * (depth + 1)
+                    out.append(pad + inner.rstrip("\n").replace("\n", pad)
+                               + "\n" + IND * depth)
                 out.append(closetag)
             i = j + 1
             continue
@@ -935,6 +954,12 @@ def _cmd_test():
     assert transform_for_path("a.js", expand_js(o)) == o
     assert transform_for_path("a.css", expand_css(oc)) == oc
     assert transform_for_path("a.html", expand_html(oh)) == oh
+    # 普通 <script>（非 JSON）展开必须保留内容并可往返
+    jshtml = one_line_html("<html><body><p>x</p><script>"
+                           "var a=1;if(a){b();}</script></body></html>")
+    ejs = expand_html(jshtml)
+    assert "var a=1" in ejs and "b();" in ejs and "\n" in ejs, ejs
+    assert transform_for_path("a.html", ejs) == jshtml
     assert transform_for_path("a.json", expand_json('{"a":[1,2]}')) == \
         '{"a":[1,2]}'
     assert expand_for_path("a.txt", "x") is None  # 不支持的类型直通
