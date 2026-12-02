@@ -10,5 +10,7 @@
 *.json filter=oneline
 # sakura.js 内嵌超长 base64 图片，one-line 压缩会破坏字符串字面量，跳过过滤器
 common/js/sakura.js -filter
+# sites.html 为终端风格导航页，保留多行 readable 版本
+sites.html -filter
 # 该文件由 GitHub Actions 机器人直接写入并提交，跳过过滤器避免本地出现虚假改动
 rate/rates.json -filter
