@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T19:15:31+03:00",
+  "updatedAt": "2026-12-09T00:15:27+03:00",
   "unionpay": {
     "rate": 2.205,
     "inverse": 0.454,
@@ -7,10 +7,10 @@
     "expression": "1 BYN = 2.205 CNY"
   },
   "myfin": {
-    "rate": 3.0338,
-    "inverse": 0.3296,
-    "quoteDate": "2026-12-08",
+    "rate": 3.0482,
+    "inverse": 0.3281,
+    "quoteDate": "2026-12-09",
     "source": "https://themoney.by/en/dollar-exchange-rate/",
-    "expression": "1 USD = 3.0338 BYN"
+    "expression": "1 USD = 3.0482 BYN"
   }
 }
