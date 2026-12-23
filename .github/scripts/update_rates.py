@@ -32,6 +32,7 @@ NBRB_API_URLS = (
 OPEN_ER_URL = "https://open.er-api.com/v6/latest/USD"
 FAWAZ_USD_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
 OUT = Path(__file__).resolve().parent.parent.parent / "rate" / "rates.json"
+HIST_OUT = Path(__file__).resolve().parent.parent.parent / "rate" / "unionpay-history.json"
 
 
 def http_get(url, ua, timeout=20):
@@ -162,13 +163,37 @@ def fetch_usd_byn():
     return {"error": f"无法获取 USD/BYN 汇率: {errors[-1]}"}
 
 
+def update_unionpay_history(unionpay):
+    """将当日银联 CNY/BYN 汇率同步追加到 rate/unionpay-history.json，供前端按日期直查。"""
+    if not unionpay or unionpay.get("error") or not unionpay.get("rate"):
+        return
+    compact = str(unionpay.get("dataDate", ""))
+    if len(compact) != 8 or not compact.isdigit():
+        return
+    iso_date = f"{compact[:4]}-{compact[4:6]}-{compact[6:8]}"
+    history = {}
+    if HIST_OUT.exists():
+        try:
+            history = json.loads(HIST_OUT.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            history = {}
+    val = round(float(unionpay["rate"]), 4)
+    if history.get(iso_date) == val:
+        return
+    history[iso_date] = val
+    ordered = dict(sorted(history.items()))
+    HIST_OUT.write_text(json.dumps(ordered, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
 def main():
+    unionpay = fetch_unionpay()
     data = {
         "updatedAt": datetime.datetime.now(MSK_TZ).isoformat(timespec="seconds"),
-        "unionpay": fetch_unionpay(),
+        "unionpay": unionpay,
         "myfin": fetch_usd_byn(),
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    update_unionpay_history(unionpay)
     print("rates.json 已更新:", json.dumps(data, ensure_ascii=False))
 
 
