@@ -54,11 +54,10 @@ def fetch_unionpay():
                 if item.get("transCur") == "BYN" and item.get("baseCur") == "CNY":
                     rate = float(item.get("rateData"))
                     return {
-                        "rate": round(rate, 3),
-                        "rawRate": round(rate, 4),
-                        "inverse": round(1 / rate, 3),
+                        "rate": round(rate, 4),
+                        "inverse": round(1 / rate, 4),
                         "dataDate": compact,
-                        "expression": f"1 BYN = {round(rate,3)} CNY",
+                        "expression": f"1 BYN = {round(rate,4)} CNY",
                     }
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{compact}: {exc}")
@@ -180,7 +179,7 @@ def update_unionpay_history(unionpay):
             history = {}
     if iso_date in history:
         return
-    val = round(float(unionpay.get("rawRate") or unionpay["rate"]), 4)
+    val = round(float(unionpay["rate"]), 4)
     history[iso_date] = val
     ordered = dict(sorted(history.items()))
     HIST_OUT.write_text(json.dumps(ordered, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -189,10 +188,9 @@ def update_unionpay_history(unionpay):
 def main():
     unionpay = fetch_unionpay()
     update_unionpay_history(unionpay)
-    public_up = {k: v for k, v in unionpay.items() if k != "rawRate"}
     data = {
         "updatedAt": datetime.datetime.now(MSK_TZ).isoformat(timespec="seconds"),
-        "unionpay": public_up,
+        "unionpay": unionpay,
         "myfin": fetch_usd_byn(),
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
