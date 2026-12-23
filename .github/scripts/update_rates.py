@@ -55,6 +55,7 @@ def fetch_unionpay():
                     rate = float(item.get("rateData"))
                     return {
                         "rate": round(rate, 3),
+                        "rawRate": round(rate, 4),
                         "inverse": round(1 / rate, 3),
                         "dataDate": compact,
                         "expression": f"1 BYN = {round(rate,3)} CNY",
@@ -164,7 +165,7 @@ def fetch_usd_byn():
 
 
 def update_unionpay_history(unionpay):
-    """将当日银联 CNY/BYN 汇率同步追加到 rate/unionpay-history.json，供前端按日期直查。"""
+    """按日期去重，仅当该数据日期尚不在 rate/unionpay-history.json 中时才追加。"""
     if not unionpay or unionpay.get("error") or not unionpay.get("rate"):
         return
     compact = str(unionpay.get("dataDate", ""))
@@ -177,9 +178,9 @@ def update_unionpay_history(unionpay):
             history = json.loads(HIST_OUT.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             history = {}
-    val = round(float(unionpay["rate"]), 4)
-    if history.get(iso_date) == val:
+    if iso_date in history:
         return
+    val = round(float(unionpay.get("rawRate") or unionpay["rate"]), 4)
     history[iso_date] = val
     ordered = dict(sorted(history.items()))
     HIST_OUT.write_text(json.dumps(ordered, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -187,13 +188,14 @@ def update_unionpay_history(unionpay):
 
 def main():
     unionpay = fetch_unionpay()
+    update_unionpay_history(unionpay)
+    public_up = {k: v for k, v in unionpay.items() if k != "rawRate"}
     data = {
         "updatedAt": datetime.datetime.now(MSK_TZ).isoformat(timespec="seconds"),
-        "unionpay": unionpay,
+        "unionpay": public_up,
         "myfin": fetch_usd_byn(),
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    update_unionpay_history(unionpay)
     print("rates.json 已更新:", json.dumps(data, ensure_ascii=False))
 
 
