@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T00:15:33+03:00",
+  "updatedAt": "2026-12-24T00:29:01+03:00",
   "unionpay": {
     "rate": 2.224,
     "inverse": 0.45,
@@ -7,6 +7,10 @@
     "expression": "1 BYN = 2.224 CNY"
   },
   "myfin": {
-    "error": "无法获取 USD/BYN 汇率: https://www.nbrb.by/: The read operation timed out"
+    "rate": 3.0155,
+    "inverse": 0.3316,
+    "quoteDate": "2026-12-24",
+    "source": "https://api.nbrb.by/exrates/rates/USD?parammode=2",
+    "expression": "1 USD = 3.0155 BYN"
   }
 }

@@ -25,11 +25,12 @@ DESKTOP_UA = (
 )
 RATE_URL = "https://m.unionpayintl.com/jfimg/{date}.json"
 THEMONEY_URL = "https://themoney.by/en/dollar-exchange-rate/"
-NBRB_URLS = (
-    "https://www.nbrb.by/api/exrates/rates/USD?parammode=2",
-    "https://www.nbrb.by/api/exrates/rates?periodicity=0",
-    "https://www.nbrb.by/",
+NBRB_API_URLS = (
+    "https://api.nbrb.by/exrates/rates/USD?parammode=2",
+    "https://api.nbrb.by/exrates/rates?periodicity=0",
 )
+OPEN_ER_URL = "https://open.er-api.com/v6/latest/USD"
+FAWAZ_USD_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
 OUT = Path(__file__).resolve().parent.parent.parent / "rate" / "rates.json"
 
 
@@ -95,11 +96,12 @@ def parse_nbrb_home(text):
 
 
 def parse_themoney(text):
-    """从 themoney.by 页面抓其转载的 NBRB 官方汇率。"""
+    """从 themoney.by 页面抓其转载的 NBRB 官方汇率（先剥离 React/Next.js HTML 注释）。"""
+    cleaned = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     match = re.search(
         r"National Bank of the Republic of Belarus rate.{0,500}?"
         r"BYN\s*([\d.,]+)\s*\((\d{2})/(\d{2})/(\d{4})\)",
-        text,
+        cleaned,
         re.S,
     )
     if not match:
@@ -108,11 +110,35 @@ def parse_themoney(text):
     return rate, f"{match.group(4)}-{match.group(2)}-{match.group(3)}"
 
 
+def parse_open_er_api(text):
+    payload = json.loads(text)
+    rate = payload.get("rates", {}).get("BYN")
+    if not rate:
+        raise ValueError("open.er-api 响应缺少 BYN 汇率")
+    ts = payload.get("time_last_update_unix")
+    quote_date = (
+        datetime.datetime.fromtimestamp(int(ts), tz=MSK_TZ).strftime("%Y-%m-%d")
+        if ts
+        else datetime.datetime.now(MSK_TZ).strftime("%Y-%m-%d")
+    )
+    return float(rate), quote_date
+
+
+def parse_fawaz_usd(text):
+    payload = json.loads(text)
+    rate = payload.get("usd", {}).get("byn")
+    if not rate:
+        raise ValueError("currency-api 响应缺少 BYN 汇率")
+    quote_date = str(payload.get("date", ""))[:10] or datetime.datetime.now(MSK_TZ).strftime("%Y-%m-%d")
+    return float(rate), quote_date
+
+
 USD_SOURCES = (
+    (NBRB_API_URLS[0], parse_nbrb_json),
     (THEMONEY_URL, parse_themoney),
-    (NBRB_URLS[0], parse_nbrb_json),
-    (NBRB_URLS[1], parse_nbrb_json),
-    (NBRB_URLS[2], parse_nbrb_home),
+    (NBRB_API_URLS[1], parse_nbrb_json),
+    (OPEN_ER_URL, parse_open_er_api),
+    (FAWAZ_USD_URL, parse_fawaz_usd),
 )
 
 
