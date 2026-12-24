@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T19:30:43+03:00",
+  "updatedAt": "2026-12-25T00:30:41+03:00",
   "unionpay": {
     "rate": 2.2281,
     "inverse": 0.4488,
@@ -9,7 +9,7 @@
   "myfin": {
     "rate": 3.0155,
     "inverse": 0.3316,
-    "quoteDate": "2026-12-24",
+    "quoteDate": "2026-12-25",
     "source": "https://api.nbrb.by/exrates/rates/USD?parammode=2",
     "expression": "1 USD = 3.0155 BYN"
   }
