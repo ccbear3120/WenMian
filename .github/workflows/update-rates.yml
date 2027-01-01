@@ -1,0 +1,50 @@
+name: 每日更新汇率
+
+on:
+  workflow_dispatch:  # 允许外部脚本或手动在 Actions 页面触发
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v7.0.1
+
+      - name: 设置 Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: 抓取汇率并生成 rates.json
+        run: python .github/scripts/update_rates.py
+
+      - name: 校验汇率数据
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+
+          with open('rate/rates.json', encoding='utf-8') as f:
+              data = json.load(f)
+          failed = [key for key in ('unionpay', 'myfin') if data.get(key, {}).get('error') or not data.get(key, {}).get('rate')]
+          if failed:
+              print('汇率抓取失败，中止提交以保护线上快照:', ', '.join(failed), file=sys.stderr)
+              sys.exit(1)
+          print('汇率数据正常')
+          PY
+
+      - name: 提交更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add rate/rates.json rate/unionpay-history.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: 更新汇率快照 $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          else
+            echo "数据无变化，跳过提交"
+          fi
+

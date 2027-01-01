@@ -1,0 +1,19 @@
+# 工作区保持多行可读（checkout/pull 时 smudge 自动展开），
+# 存进 git / 推到 GitHub 的是 1 行版本（clean 压缩+剥离注释）。
+# 转换规则见 tools/one-line.py；新克隆后跑一遍 tools/setup-filter.sh 注册。
+*.js filter=oneline
+*.mjs filter=oneline
+*.cjs filter=oneline
+*.css filter=oneline
+*.html filter=oneline
+*.htm filter=oneline
+*.json filter=oneline
+# sakura.js 内嵌超长 base64 图片，one-line 压缩会破坏字符串字面量，跳过过滤器
+common/js/sakura.js -filter
+# 该文件由 GitHub Actions 机器人直接写入并提交，跳过过滤器避免本地出现虚假改动
+rate/rates.json -filter
+rate/unionpay-history.json -filter
+# 第三方已压缩前端库，跳过 one-line 过滤器避免破坏压缩代码
+zhongyue/vendor/* -filter
+# CLI 迁移脚本含 shebang 与注释，跳过 one-line 过滤器
+tools/encrypt-zhongyue-images.mjs -filter
